@@ -11,7 +11,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from firebase_db import db
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder="public", static_url_path="")
 
 # ---------------------------------------------------------------- sesiones
 def _clave_secreta():
@@ -290,7 +290,7 @@ def sin_cache(resp):
 # ---------------------------------------------------------------- RUTAS: pantalla
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return app.send_static_file("index.html")
 
 
 # ---------------------------------------------------------------- RUTAS: back-end (API)

@@ -29,6 +29,7 @@ function mostrarMensaje(ok, texto) {
 
 function mostrarTraza(pasos) {
   const lista = $("traza");
+  if (!lista) return; 
   lista.innerHTML = "";
   (pasos || []).forEach((p) => {
     const li = document.createElement("li");

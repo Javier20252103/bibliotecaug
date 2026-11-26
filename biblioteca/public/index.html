@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BiblioUG - Sistema de Biblioteca Universitaria</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="sin-sesion">
   <!-- ============ INICIO DE SESIÓN ============ -->
@@ -156,11 +156,7 @@
       <div id="resultado-rec"></div>
     </section>
 
-    <!-- ---------- TRAZA DEL SISTEMA ---------- -->
-    <section class="caja traza">
-      <h2>🔧 Traza del sistema <small>(qué hizo el Front-End y qué hizo el Back-End en la última acción)</small></h2>
-      <ol id="traza"><li class="vacio">Realiza una acción y aquí aparecerá el recorrido completo de la solicitud.</li></ol>
-    </section>
+  
   </main>
 
   <!-- ---------- Diálogo: agregar / editar libro ---------- -->
@@ -193,6 +189,6 @@
     <div class="fila"><button class="btn" id="acc-guardar">Guardar</button><button class="btn sec" id="acc-cancelar">Cancelar</button></div>
   </dialog>
 
-  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
