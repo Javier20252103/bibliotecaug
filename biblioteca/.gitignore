@@ -1,0 +1,5 @@
+serviceAccountKey.json
+.secret_key
+__pycache__/
+*.pyc
+.venv/

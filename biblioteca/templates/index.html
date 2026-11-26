@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BiblioUG - Sistema de Biblioteca Universitaria</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="sin-sesion">
+  <!-- ============ INICIO DE SESIÓN ============ -->
+  <section id="login" class="login">
+    <div class="caja">
+      <div class="logo-login">📚 <span>BiblioUG</span></div>
+      <p class="sub">Inicia sesión con tu correo institucional.</p>
+      <div id="login-error" class="mensaje error oculto" role="alert"></div>
+      <div class="formulario una">
+        <label>Correo <input type="text" id="l-correo" autocomplete="username" placeholder="correo@ugto.mx"></label>
+        <label>Contraseña <input type="password" id="l-pass" autocomplete="current-password"></label>
+      </div>
+      <button class="btn" id="btn-login">Entrar</button>
+    </div>
+  </section>
+
+  <!-- ============ FRONT-END: estructura de la interfaz ============ -->
+  <aside class="menu">
+    <div class="logo">📚 <span>BiblioUG</span><small>Biblioteca universitaria</small></div>
+    <nav>
+      <button class="nav-btn activo" data-seccion="inicio">🏠 Inicio</button>
+      <button class="nav-btn" data-seccion="catalogo">🔎 Catálogo</button>
+      <button class="nav-btn solo-admin" data-seccion="usuarios">👤 Usuarios</button>
+      <button class="nav-btn" data-seccion="prestamos">📖 Préstamos</button>
+      <button class="nav-btn" data-seccion="reservas">🔖 Reservas</button>
+      <button class="nav-btn" data-seccion="recomendaciones">⭐ Recomendaciones</button>
+    </nav>
+    <div class="sesion">
+      <b id="sesion-nombre"></b>
+      <span id="sesion-rol" class="etiqueta e-warn"></span>
+      <button class="btn chico sec" id="btn-salir">Cerrar sesión</button>
+    </div>
+    <p class="pie-menu">Simulación Front-End / Back-End</p>
+  </aside>
+
+  <main>
+    <div id="mensaje" class="mensaje oculto" role="alert"></div>
+
+    <!-- ---------- INICIO ---------- -->
+    <section id="inicio" class="seccion visible">
+      <h1>Panel principal</h1>
+      <p class="sub" id="inicio-sub">Resumen general de la biblioteca (datos calculados por el Back-End).</p>
+      <div class="tarjetas" id="tarjetas"></div>
+      <div class="caja">
+        <h2>¿Cómo funciona este sistema?</h2>
+        <p class="flujo">Usuario <b>→</b> Front-End (pantallas) <b>→</b> Back-End (Python/Flask) <b>→</b> Front-End <b>→</b> Usuario</p>
+        <p>Cada vez que haces una acción (buscar, registrar, prestar, devolver, reservar), el Front-End manda la solicitud al Back-End,
+        este valida los datos y aplica las reglas de la biblioteca, y el resultado regresa a la pantalla. Abajo, en el panel
+        <em>“Traza del sistema”</em>, se puede ver paso a paso lo que hizo cada parte.</p>
+      </div>
+    </section>
+
+    <!-- ---------- CATÁLOGO ---------- -->
+    <section id="catalogo" class="seccion">
+      <h1>Catálogo de libros</h1>
+      <p class="sub">Consulta por título, autor o categoría.</p>
+      <div class="caja fila">
+        <input type="text" id="busqueda" placeholder="Buscar por título o autor...">
+        <select id="filtro-categoria"><option value="">Todas las categorías</option></select>
+        <button class="btn" id="btn-buscar">Buscar</button>
+        <button class="btn sec" id="btn-limpiar">Limpiar</button>
+        <button class="btn solo-admin" id="btn-agregar-libro">➕ Agregar libro</button>
+      </div>
+      <div class="caja tabla-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Título</th><th>Autor</th><th>Categoría</th><th>Año</th><th>Disponibles</th><th></th></tr></thead>
+          <tbody id="tabla-libros"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------- USUARIOS (solo administrador) ---------- -->
+    <section id="usuarios" class="seccion solo-admin">
+      <h1>Usuarios</h1>
+      <p class="sub">Registro de estudiantes y docentes, y control de su acceso al sistema (rol y contraseña).</p>
+      <div class="caja">
+        <h2>Registrar nuevo usuario</h2>
+        <div class="formulario">
+          <label>NUA <input type="text" id="u-nua" maxlength="6" placeholder="Ej. 415236"></label>
+          <label>Nombre completo <input type="text" id="u-nombre" placeholder="Nombre y apellidos"></label>
+          <label>Correo institucional (con él inicia sesión) <input type="text" id="u-correo" autocomplete="off" placeholder="usuario@ugto.mx"></label>
+          <label>Tipo de usuario
+            <select id="u-tipo"><option>Estudiante</option><option>Docente</option></select>
+          </label>
+          <label>Rol en el sistema
+            <select id="u-rol"><option value="usuario">Usuario</option><option value="admin">Administrador</option></select>
+          </label>
+          <label>Contraseña inicial <input type="password" id="u-pass" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
+        </div>
+        <button class="btn" id="btn-registrar-usuario">Registrar usuario</button>
+      </div>
+      <div class="caja tabla-wrap">
+        <table>
+          <thead><tr><th>NUA</th><th>Nombre</th><th>Correo</th><th>Tipo</th><th>Rol</th><th>Préstamos activos</th><th>Multa pendiente</th><th></th></tr></thead>
+          <tbody id="tabla-usuarios"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------- PRÉSTAMOS ---------- -->
+    <section id="prestamos" class="seccion">
+      <h1 id="prestamos-titulo">Préstamos y devoluciones</h1>
+      <p class="sub">Reglas: el vencimiento se elige al prestar (por defecto 7 días), máximo 3 libros por usuario y multa de $5 por día de retraso.</p>
+      <div class="caja">
+        <h2 id="prestamos-form-titulo">Registrar préstamo</h2>
+        <div class="formulario">
+          <label class="solo-admin">NUA del usuario <input type="text" id="p-nua" maxlength="6" placeholder="Ej. 412345"></label>
+          <label>Libro <select id="p-libro"></select></label>
+          <label>Fecha y hora de vencimiento <input type="datetime-local" id="p-vence"></label>
+        </div>
+        <button class="btn" id="btn-prestar">Registrar préstamo</button>
+      </div>
+      <div class="caja tabla-wrap">
+        <table>
+          <thead><tr><th>#</th><th class="solo-admin">Usuario</th><th>Libro</th><th>Préstamo</th><th>Fecha límite</th><th>Devolución</th><th>Estado</th><th>Multa</th><th class="solo-admin"></th></tr></thead>
+          <tbody id="tabla-prestamos"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------- RESERVAS ---------- -->
+    <section id="reservas" class="seccion">
+      <h1 id="reservas-titulo">Reservas</h1>
+      <p class="sub">Si un libro no tiene ejemplares disponibles, el usuario puede apartarlo.</p>
+      <div class="caja">
+        <h2>Apartar un libro</h2>
+        <div class="formulario">
+          <label class="solo-admin">NUA del usuario <input type="text" id="r-nua" maxlength="6" placeholder="Ej. 405511"></label>
+          <label>Libro <select id="r-libro"></select></label>
+        </div>
+        <button class="btn" id="btn-reservar">Crear reserva</button>
+      </div>
+      <div class="caja tabla-wrap">
+        <table>
+          <thead><tr><th>#</th><th class="solo-admin">Usuario</th><th>Libro</th><th>Fecha</th><th>Estado</th></tr></thead>
+          <tbody id="tabla-reservas"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------- RECOMENDACIONES ---------- -->
+    <section id="recomendaciones" class="seccion">
+      <h1 id="rec-titulo">Recomendaciones de lectura</h1>
+      <p class="sub">El sistema sugiere libros según el historial de préstamos del usuario.</p>
+      <div class="caja fila solo-admin">
+        <input type="text" id="rec-nua" maxlength="6" placeholder="NUA del usuario (Ej. 412345)">
+        <button class="btn" id="btn-recomendar">Ver recomendaciones</button>
+      </div>
+      <div id="resultado-rec"></div>
+    </section>
+
+    <!-- ---------- TRAZA DEL SISTEMA ---------- -->
+    <section class="caja traza">
+      <h2>🔧 Traza del sistema <small>(qué hizo el Front-End y qué hizo el Back-End en la última acción)</small></h2>
+      <ol id="traza"><li class="vacio">Realiza una acción y aquí aparecerá el recorrido completo de la solicitud.</li></ol>
+    </section>
+  </main>
+
+  <!-- ---------- Diálogo: agregar / editar libro ---------- -->
+  <dialog id="dlg-libro">
+    <h2 id="dlg-libro-titulo">Agregar libro</h2>
+    <div id="dlg-libro-error" class="mensaje error oculto" role="alert"></div>
+    <div class="formulario">
+      <label>Título <input type="text" id="b-titulo" maxlength="150"></label>
+      <label>Autor <input type="text" id="b-autor" maxlength="100"></label>
+      <label>Categoría <input type="text" id="b-categoria" maxlength="60" list="lista-categorias"></label>
+      <label>Año de publicación <input type="number" id="b-anio" min="1400" placeholder="Ej. 2015"></label>
+      <label>Ejemplares totales <input type="number" id="b-total" min="1" max="999" value="1"></label>
+    </div>
+    <datalist id="lista-categorias"></datalist>
+    <p class="nota" id="dlg-libro-nota"></p>
+    <div class="fila"><button class="btn" id="dlg-libro-guardar">Guardar</button><button class="btn sec" id="dlg-libro-cancelar">Cancelar</button></div>
+  </dialog>
+
+  <!-- ---------- Diálogo: acceso (rol y contraseña) de un usuario ---------- -->
+  <dialog id="dlg-acceso">
+    <h2>Acceso de <span id="acc-nombre"></span></h2>
+    <p class="nota" id="acc-nota"></p>
+    <div id="acc-error" class="mensaje error oculto" role="alert"></div>
+    <div class="formulario">
+      <label>Rol
+        <select id="acc-rol"><option value="usuario">Usuario</option><option value="admin">Administrador</option></select>
+      </label>
+      <label>Contraseña <input type="password" id="acc-pass" autocomplete="new-password"></label>
+    </div>
+    <div class="fila"><button class="btn" id="acc-guardar">Guardar</button><button class="btn sec" id="acc-cancelar">Cancelar</button></div>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
